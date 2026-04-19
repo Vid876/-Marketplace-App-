@@ -48,22 +48,30 @@ router.get(
     const latNum = lat !== undefined ? Number(lat) : undefined;
     const radiusNum = radius !== undefined ? Number(radius) : 10000;
 
-    const geoClause =
-      lngNum !== undefined && latNum !== undefined && !Number.isNaN(lngNum) && !Number.isNaN(latNum)
-        ? {
-            location: {
-              $nearSphere: {
-                $geometry: { type: 'Point', coordinates: [lngNum, latNum] },
-                $maxDistance: radiusNum,
-              },
+    const EARTH_RADIUS_METERS = 6378100;
+    const hasGeo =
+      lngNum !== undefined &&
+      latNum !== undefined &&
+      !Number.isNaN(lngNum) &&
+      !Number.isNaN(latNum);
+    const publicClause: Record<string, unknown> = hasGeo
+      ? {
+          visibility: 'public',
+          location: {
+            $geoWithin: {
+              $centerSphere: [
+                [lngNum as number, latNum as number],
+                radiusNum / EARTH_RADIUS_METERS,
+              ],
             },
-          }
-        : {};
+          },
+        }
+      : { visibility: 'public' };
 
     const posts = await SocialPost.find({
       $or: [
         { userId: { $in: followingIds } },
-        { visibility: 'public', ...geoClause },
+        publicClause,
         { userId: req.user!.id },
       ],
     })
