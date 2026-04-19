@@ -74,23 +74,29 @@ router.get('/', async (req, res: Response): Promise<void> => {
 
     if (q) filter.$text = { $search: q };
 
-    let query;
     const lngNum = lng !== undefined ? Number(lng) : undefined;
     const latNum = lat !== undefined ? Number(lat) : undefined;
     const radiusNum = radius !== undefined ? Number(radius) : 10000;
 
-    if (lngNum !== undefined && latNum !== undefined && !Number.isNaN(lngNum) && !Number.isNaN(latNum)) {
+    const EARTH_RADIUS_METERS = 6378100;
+    if (
+      lngNum !== undefined &&
+      latNum !== undefined &&
+      !Number.isNaN(lngNum) &&
+      !Number.isNaN(latNum)
+    ) {
       (filter as Record<string, unknown>).location = {
-        $nearSphere: {
-          $geometry: { type: 'Point', coordinates: [lngNum, latNum] },
-          $maxDistance: radiusNum,
+        $geoWithin: {
+          $centerSphere: [[lngNum, latNum], radiusNum / EARTH_RADIUS_METERS],
         },
       };
-      query = RequirementPost.find(filter);
+    }
+
+    let query = RequirementPost.find(filter);
+    if (sort === 'relevance' && q) {
+      query = query.sort({ score: { $meta: 'textScore' } });
     } else {
-      query = RequirementPost.find(filter);
-      if (sort === 'newest' || !sort) query = query.sort({ createdAt: -1 });
-      else if (sort === 'relevance' && q) query = query.sort({ score: { $meta: 'textScore' } });
+      query = query.sort({ createdAt: -1 });
     }
 
     const max = Math.min(Number(limit ?? 50), 200);

@@ -3,15 +3,18 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import Button from '../components/Button';
+import Input from '../components/Input';
 import { useAuth } from '../context/AuthContext';
 import type { StackScreenProps } from '@react-navigation/stack';
 import type { AuthStackParamList } from '../navigation/types';
+import { colors, shadow, spacing } from '../theme/theme';
 
 type Props = StackScreenProps<AuthStackParamList, 'Register'>;
 
@@ -40,54 +43,107 @@ export default function RegisterScreen({ navigation }: Props): JSX.Element {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.container}
-    >
-      <Text style={styles.title}>Create account</Text>
-      <TextInput style={styles.input} placeholder="Full name" value={name} onChangeText={setName} />
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Phone (optional)"
-        keyboardType="phone-pad"
-        value={phone}
-        onChangeText={setPhone}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-      <Button title={busy ? 'Creating...' : 'Sign up'} onPress={onSubmit} disabled={busy} />
-      <View style={{ height: 12 }} />
-      <Button
-        title="I already have an account"
-        variant="secondary"
-        onPress={() => navigation.navigate('Login')}
-      />
-    </KeyboardAvoidingView>
+    <View style={styles.root}>
+      <LinearGradient
+        colors={[colors.gradientStart, colors.gradientMid, colors.gradientEnd]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.topHero}
+      >
+        <Text style={styles.brand}>Join Hyperlocal</Text>
+        <Text style={styles.brandSub}>Create an account in under a minute</Text>
+      </LinearGradient>
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1 }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={[styles.card, shadow.lg]}>
+            <Text style={styles.title}>Create account</Text>
+            <Text style={styles.subtitle}>We just need a few details</Text>
+
+            <View style={{ height: spacing.lg }} />
+
+            <Input
+              label="Full name"
+              icon="person-outline"
+              placeholder="Amit Singh"
+              value={name}
+              onChangeText={setName}
+            />
+            <Input
+              label="Email"
+              icon="mail-outline"
+              placeholder="you@example.com"
+              autoCapitalize="none"
+              keyboardType="email-address"
+              value={email}
+              onChangeText={setEmail}
+            />
+            <Input
+              label="Phone (optional)"
+              icon="call-outline"
+              placeholder="98xxxxxxxx"
+              keyboardType="phone-pad"
+              value={phone}
+              onChangeText={setPhone}
+            />
+            <Input
+              label="Password"
+              icon="lock-closed-outline"
+              placeholder="At least 6 characters"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+
+            <View style={{ height: spacing.sm }} />
+
+            <Button
+              title={busy ? 'Creating…' : 'Sign up'}
+              icon="checkmark-circle-outline"
+              onPress={onSubmit}
+              loading={busy}
+              size="lg"
+            />
+
+            <View style={{ height: spacing.md }} />
+
+            <Button
+              title="I already have an account"
+              variant="ghost"
+              onPress={() => navigation.navigate('Login')}
+            />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, justifyContent: 'center', backgroundColor: '#fff' },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 20 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 12,
-    fontSize: 16,
+  root: { flex: 1, backgroundColor: colors.bg },
+  topHero: {
+    paddingTop: 72,
+    paddingBottom: 56,
+    paddingHorizontal: spacing.xxl,
+    borderBottomLeftRadius: 48,
+    borderBottomRightRadius: 48,
   },
+  brand: { color: '#fff', fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
+  brandSub: { color: 'rgba(255,255,255,0.88)', marginTop: 4, fontSize: 14, fontWeight: '500' },
+  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl },
+  card: {
+    marginTop: -32,
+    backgroundColor: '#fff',
+    borderRadius: 24,
+    padding: spacing.xxl,
+  },
+  title: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
+  subtitle: { marginTop: 4, color: colors.textMuted, fontSize: 14 },
 });
